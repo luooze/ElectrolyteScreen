@@ -1,0 +1,10 @@
+*
+!/.gitignore
+!/index.html
+!/app.js
+!/engine.js
+!/style.css
+!/runtime.js
+!/README.md
+!/NOTICE.txt
+!/preview.png

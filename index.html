@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>ElectrolyteScreen Lite · 溶剂分子初筛</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="wrap bar">
+  <div class="brand"><svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#006c60"/><path d="M9 25L17 13L30 16L23 29Z" fill="none" stroke="#a0f6d3" stroke-width="2"/><circle cx="9" cy="25" r="4" fill="white"/><circle cx="17" cy="13" r="4.6" fill="white"/><circle cx="30" cy="16" r="4" fill="#81e8bd"/><circle cx="23" cy="29" r="3" fill="#81e8bd"/></svg>Electrolyte<span>Screen</span><em>LITE</em></div>
+  <nav><button id="navOne" aria-pressed="true">单分子预测</button><button id="navMany" aria-pressed="false">批量对比</button><button id="navInfo" aria-pressed="false">使用说明</button></nav>
+  <span id="status" role="status">正在加载…</span>
+</div></header>
+<main class="wrap">
+  <noscript>请在支持 JavaScript 和 WebAssembly 的桌面浏览器中打开完整 HTML 文件。</noscript>
+  <div id="fatal" role="alert" hidden></div>
+  <section id="one">
+    <h1>溶剂分子初筛</h1><p class="lead">输入 SMILES，估算中性有机分子的氧化还原指标。所有计算都在你的浏览器内完成。</p>
+    <form class="card" id="query">
+      <div class="flex"><label class="field"><strong>SMILES</strong><input id="smi" maxlength="160" required spellcheck="false" autocomplete="off" aria-label="SMILES 分子结构" placeholder="输入一个中性有机分子的 SMILES" value="CC1COC(=O)O1"><button id="clear" type="button" aria-label="清空输入">×</button></label>
+      <button class="primary" id="run" disabled>运行预测 <span>→</span></button></div>
+      <div class="chips" id="chips"><span>示例分子</span></div>
+    </form>
+    <div class="warning" id="error" role="alert" hidden></div>
+    <div id="result" hidden>
+      <div class="grid">
+        <article class="card molecule">
+          <div class="between"><h2 id="name"></h2><span class="chip">2D 结构</span></div>
+          <img id="structure" alt="根据输入生成的分子二维结构">
+          <div class="stats"><div>分子式<b id="formula"></b></div><div>分子量 · g/mol<b id="mass"></b></div><div>极性表面积 · Å²<b id="area"></b></div></div>
+        </article>
+        <article class="card numbers">
+          <div class="between"><h2>模型预测</h2><span class="tag">D-MPNN · 单模型</span></div>
+          <div class="metrics"><div>电离能 · IE<b id="ie"></b></div><div>电子亲和势 · EA<b id="ea"></b></div><div>差值 · Δ<b id="delta"></b></div></div>
+          <div id="plot"></div>
+          <div class="between line"><span>Δ = IE − EA</span><button class="link" id="send">加入批量对比 ＋</button><button class="link" id="saveOne">导出 CSV ↓</button></div>
+        </article>
+      </div>
+      <div class="note"><b>结果解读</b><p id="note"></p></div>
+    </div>
+  </section>
+  <section id="many" hidden>
+    <h1>批量对比</h1><p class="lead">每行输入一条 SMILES，最多 24 行。支持选择两个分子比较同一模型下的预测差异。</p>
+    <form id="batch" class="card">
+      <div class="between"><h2>待计算分子</h2><div class="actions"><button type="button" id="fill" class="link">填入 6 个示例</button><button type="button" class="link" id="erase">清空</button></div></div>
+      <textarea id="lines" rows="5" aria-label="多条 SMILES" maxlength="5000" placeholder="CC1COC(=O)O1&#10;O=C1OCCO1" spellcheck="false" required></textarea>
+      <div class="between"><span id="progress" aria-live="polite"></span><button id="runMany" class="primary" disabled>批量预测 →</button></div>
+    </form>
+    <div id="batchError" class="warning" role="alert" hidden></div>
+    <article id="sheet" class="card" hidden>
+      <div class="between"><h2 id="tally"></h2><div class="actions"><select id="order" aria-label="结果排序"><option value="id">输入顺序</option><option value="delta">Δ 由高到低</option><option value="ie">IE 由高到低</option><option value="ea">EA 由低到高</option></select><button class="link" id="saveMany">导出 CSV ↓</button></div></div>
+      <div id="difference" role="status"></div>
+      <div class="scroll"><table><thead><tr><th>比较</th><th>#</th><th>分子 / SMILES</th><th>IE</th><th>EA</th><th>Δ</th><th>范围提示</th></tr></thead><tbody id="rows"></tbody></table></div>
+      <p class="hint">单位 eV。点击结构查看详情。结果保留到小数点后三位，排序与差值使用未舍入值。Δ 较大不等于溶剂性能更好。</p>
+    </article>
+  </section>
+  <section id="info" hidden>
+    <h1>如何使用这份体验版？</h1><p class="lead">轻量版演示从分子图到自由能差的计算流程，不对实际电池给出选材建议。</p>
+    <article class="card article">
+      <h2>试一试：改变一个取代基</h2><p>在批量对比页填入示例，勾选 EC 和 PC。比较两者的 IE、EA 和 Δ；再切换 FEC。这里是模型对各分子的估计，不足以证明某个取代基的因果效应。</p>
+      <h2>可用范围</h2><p>支持常见中性单分子有机结构，元素限 C、H、N、O、F、P、S，必须含碳，最多 24 个重原子。仅处理不含方括号和立体标记的简化 SMILES。盐、带电物种、同位素、自由基、分子混合物及部分特殊键型不受支持。不要为了得到结果而删去决定物种身份的信息。</p>
+      <h2>三个输出是什么？</h2><p>IE = G(+) − G(0)，EA = G(0) − G(−)，Δ = IE − EA。G 为各自几何下的吉布斯自由能，单位 eV。这里的 IE 和 EA 是自由能差指标，不是固定几何的垂直值。Δ 不代表实测电化学稳定窗口、导电性、成膜或循环表现。</p>
+      <h2>数据与限制</h2><p>早期研究模型使用 LIBE V2 计算记录构建标签，实际训练 1,031 个物种。后续审查发现早期数据存在部分连接关系与电荷不一致的记录，此模型没有用修订数据重训。模型只读二维分子图；单模型输出不带置信区间，没有经过独立外部验证。示例可能与训练数据重合。轻量版不含训练指纹，不能检查相似度或确认结构是否独立。</p>
+      <h2>运行方式</h2><p>一个早期 D-MPNN 的前向推理在浏览器本地运行。输入不上传，页面不请求云端 API，也不保留历史记录。导出 CSV 时会在你的设备写入文件。浏览器内的参数可以被查看和提取。</p>
+      <details><summary>数据出处与第三方许可</summary><div id="credits">ElectrolyteScreen Lite 0.2.0 — research demonstration
+
+本体验版供本地运行和非商业评估。对本项目自有代码和早期模型参数不另行授予开源许可。第三方软件及数据按原许可处理，原作者未为本工具背书。无性能保证。
+
+Data: Evan Walter Clark Spotte-Smith, Samuel M. Blau, Xiaowei Xie, Hetal Patel, Mingjian Wen, Brandon Wood, Shyam Dwaraknath &amp; Kristin Persson. Lithium-Ion Battery Electrolyte (LIBE) dataset, version 2 (2021). https://doi.org/10.6084/m9.figshare.14226464.v2
+CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+Related article: https://doi.org/10.1038/s41597-021-00986-9
+Changes: calculation records were processed into graph inputs and free-energy-difference labels. One previously trained graph network was converted to float32 inference tensors. No original records, per-row labels or training fingerprints are distributed.
+
+Method: Yang et al. (2019), https://doi.org/10.1021/acs.jcim.9b00237 . Training stack: Chemprop 2.3.1, PyTorch. This browser implementation evaluates the model in JavaScript and does not ship Python.
+
+RDKit MinimalLib: official @rdkit/rdkit 2026.9.3, https://github.com/rdkit/rdkit/tree/2b54009e0b381fa12447402412dd0701d16f8138/Code/MinimalLib . JavaScript wrapper and gzip-packed WebAssembly, used for molecule parsing, descriptors and drawing.
+
+BSD 3-Clause License
+
+Copyright (c) 2006-2015, Rational Discovery LLC, Greg Landrum, and Julie Penzotti and others
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this
+   list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice,
+   this list of conditions and the following disclaimer in the documentation
+   and/or other materials provided with the distribution.
+
+3. Neither the name of the copyright holder nor the names of its
+   contributors may be used to endorse or promote products derived from
+   this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS &quot;AS IS&quot;
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+
+Chemprop project notice:
+MIT License
+
+Copyright (c) 2024 The Chemprop Development Team (Regina Barzilay, 
+Jackson Burns, Yunsie Chung, Anna Doner, Xiaorui Dong, David Graff, 
+William Green, Kevin Greenman, Yanfei Guan, Esther Heid, Lior Hirschfeld, 
+Tommi Jaakkola, Wengong Jin, Olivier Lafontant-Joseph, Shih-Cheng Li, 
+Mengjie Liu, Joel Manu, Charles McGill, Angiras Menon, Nathan Morgan, 
+Hao-Wei Pang, Kevin Spiekermann, Kyle Swanson, Allison Tam, 
+Florence Vermeire, Haoyang Wu, and Kevin Yang, Jonathan Zheng) and other 
+Chemprop contributors.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the &quot;Software&quot;), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+</div></details>
+    </article>
+  </section>
+  <footer class="between"><span>ElectrolyteScreen Lite　0.2.0</span><span>科研演示 · 非实验数据 · 不用于配方或安全决策</span></footer>
+</main>
+<script src="runtime.js"></script>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body></html>
+

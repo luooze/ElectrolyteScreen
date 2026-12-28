@@ -1,0 +1,73 @@
+ElectrolyteScreen Lite 0.2.0 — research demonstration
+
+本体验版供本地运行和非商业评估。对本项目自有代码和早期模型参数不另行授予开源许可。第三方软件及数据按原许可处理，原作者未为本工具背书。无性能保证。
+
+Data: Evan Walter Clark Spotte-Smith, Samuel M. Blau, Xiaowei Xie, Hetal Patel, Mingjian Wen, Brandon Wood, Shyam Dwaraknath & Kristin Persson. Lithium-Ion Battery Electrolyte (LIBE) dataset, version 2 (2021). https://doi.org/10.6084/m9.figshare.14226464.v2
+CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+Related article: https://doi.org/10.1038/s41597-021-00986-9
+Changes: calculation records were processed into graph inputs and free-energy-difference labels. One previously trained graph network was converted to float32 inference tensors. No original records, per-row labels or training fingerprints are distributed.
+
+Method: Yang et al. (2019), https://doi.org/10.1021/acs.jcim.9b00237 . Training stack: Chemprop 2.3.1, PyTorch. This browser implementation evaluates the model in JavaScript and does not ship Python.
+
+RDKit MinimalLib: official @rdkit/rdkit 2026.9.3, https://github.com/rdkit/rdkit/tree/2b54009e0b381fa12447402412dd0701d16f8138/Code/MinimalLib . JavaScript wrapper and gzip-packed WebAssembly, used for molecule parsing, descriptors and drawing.
+
+BSD 3-Clause License
+
+Copyright (c) 2006-2015, Rational Discovery LLC, Greg Landrum, and Julie Penzotti and others
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this
+   list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice,
+   this list of conditions and the following disclaimer in the documentation
+   and/or other materials provided with the distribution.
+
+3. Neither the name of the copyright holder nor the names of its
+   contributors may be used to endorse or promote products derived from
+   this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+
+Chemprop project notice:
+MIT License
+
+Copyright (c) 2024 The Chemprop Development Team (Regina Barzilay, 
+Jackson Burns, Yunsie Chung, Anna Doner, Xiaorui Dong, David Graff, 
+William Green, Kevin Greenman, Yanfei Guan, Esther Heid, Lior Hirschfeld, 
+Tommi Jaakkola, Wengong Jin, Olivier Lafontant-Joseph, Shih-Cheng Li, 
+Mengjie Liu, Joel Manu, Charles McGill, Angiras Menon, Nathan Morgan, 
+Hao-Wei Pang, Kevin Spiekermann, Kyle Swanson, Allison Tam, 
+Florence Vermeire, Haoyang Wu, and Kevin Yang, Jonathan Zheng) and other 
+Chemprop contributors.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
